@@ -1,8 +1,8 @@
-package com.example.proyecto_dbp.repository;
+package utec.marv.proyecto1yuju_proy5.repository;
 
-import com.example.proyecto_dbp.entity.User;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import utec.marv.proyecto1yuju_proy5.entity.User;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);

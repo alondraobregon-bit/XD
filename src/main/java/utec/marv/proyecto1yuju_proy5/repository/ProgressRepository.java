@@ -1,8 +1,8 @@
-package com.example.proyecto_dbp.repository;
+package utec.marv.proyecto1yuju_proy5.repository;
 
-import com.example.proyecto_dbp.entity.Progress;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import utec.marv.proyecto1yuju_proy5.entity.Progress;
 
 public interface ProgressRepository extends JpaRepository<Progress, Long> {
     Optional<Progress> findByUserId(Long userId);
