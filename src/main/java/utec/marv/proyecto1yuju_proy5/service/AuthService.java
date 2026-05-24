@@ -8,8 +8,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import utec.marv.proyecto1yuju_proy5.dto.AuthDtos.*;
+import utec.marv.proyecto1yuju_proy5.entity.AccountStatus;
 import utec.marv.proyecto1yuju_proy5.entity.User;
 import utec.marv.proyecto1yuju_proy5.entity.UserRole;
+import utec.marv.proyecto1yuju_proy5.mapper.ApiMapper;
 import utec.marv.proyecto1yuju_proy5.repository.UserRepository;
 import utec.marv.proyecto1yuju_proy5.security.JwtService;
 

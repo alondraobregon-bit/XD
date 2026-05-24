@@ -1,7 +1,8 @@
 package utec.marv.proyecto1yuju_proy5.dto;
 
-import com.example.proyecto_dbp.entity.UserRole;
+
 import jakarta.validation.constraints.*;
+import utec.marv.proyecto1yuju_proy5.entity.UserRole;
 
 public final class AuthDtos {
     private AuthDtos() {
