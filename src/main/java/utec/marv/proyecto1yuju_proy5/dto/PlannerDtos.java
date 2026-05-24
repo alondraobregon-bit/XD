@@ -1,8 +1,9 @@
 package utec.marv.proyecto1yuju_proy5.dto;
 
-import com.example.proyecto_dbp.entity.PlanStatus;
-import com.example.proyecto_dbp.entity.Priority;
+
 import jakarta.validation.constraints.*;
+import utec.marv.proyecto1yuju_proy5.entity.PlanStatus;
+import utec.marv.proyecto1yuju_proy5.entity.Priority;
 
 import java.time.LocalDate;
 

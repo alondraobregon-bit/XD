@@ -1,11 +1,12 @@
 package utec.marv.proyecto1yuju_proy5.dto;
 
-import com.example.proyecto_dbp.entity.PaymentMethod;
-import com.example.proyecto_dbp.entity.PublicationStatus;
-import com.example.proyecto_dbp.entity.TransactionStatus;
-import com.example.proyecto_dbp.entity.TransactionType;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import utec.marv.proyecto1yuju_proy5.entity.PaymentMethod;
+import utec.marv.proyecto1yuju_proy5.entity.PublicationStatus;
+import utec.marv.proyecto1yuju_proy5.entity.TransactionStatus;
+import utec.marv.proyecto1yuju_proy5.entity.TransactionType;
 
 import java.math.BigDecimal;
 import java.time.Instant;

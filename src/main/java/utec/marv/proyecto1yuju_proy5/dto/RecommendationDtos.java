@@ -1,7 +1,8 @@
 package utec.marv.proyecto1yuju_proy5.dto;
 
-import com.example.proyecto_dbp.entity.RecommendationType;
+
 import jakarta.validation.constraints.*;
+import utec.marv.proyecto1yuju_proy5.entity.RecommendationType;
 
 import java.time.Instant;
 

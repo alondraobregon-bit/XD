@@ -1,7 +1,9 @@
 package utec.marv.proyecto1yuju_proy5.dto;
 
-import com.example.proyecto_dbp.entity.AccountStatus;
-import com.example.proyecto_dbp.entity.UserRole;
+
+
+import utec.marv.proyecto1yuju_proy5.entity.AccountStatus;
+import utec.marv.proyecto1yuju_proy5.entity.UserRole;
 
 import java.time.Instant;
 

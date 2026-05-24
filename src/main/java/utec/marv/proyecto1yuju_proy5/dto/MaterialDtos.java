@@ -1,10 +1,11 @@
 package utec.marv.proyecto1yuju_proy5.dto;
 
-import com.example.proyecto_dbp.entity.MaterialType;
+
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import utec.marv.proyecto1yuju_proy5.entity.MaterialType;
 
 import java.math.BigDecimal;
 import java.time.Instant;
