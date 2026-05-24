@@ -7,6 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import utec.marv.proyecto1yuju_proy5.dto.PlannerDtos.*;
 import utec.marv.proyecto1yuju_proy5.entity.StudyPlanner;
 import utec.marv.proyecto1yuju_proy5.entity.User;
+import utec.marv.proyecto1yuju_proy5.exception.InvalidOperationException;
+import utec.marv.proyecto1yuju_proy5.exception.ResourceNotFoundException;
 import utec.marv.proyecto1yuju_proy5.mapper.ApiMapper;
 import utec.marv.proyecto1yuju_proy5.repository.StudyPlannerRepository;
 import utec.marv.proyecto1yuju_proy5.repository.UserRepository;

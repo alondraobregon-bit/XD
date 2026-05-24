@@ -6,6 +6,7 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import utec.marv.proyecto1yuju_proy5.entity.User;
+import utec.marv.proyecto1yuju_proy5.exception.TokenValidationException;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;

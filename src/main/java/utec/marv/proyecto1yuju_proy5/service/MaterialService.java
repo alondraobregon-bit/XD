@@ -7,6 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import utec.marv.proyecto1yuju_proy5.dto.MaterialDtos.*;
 import utec.marv.proyecto1yuju_proy5.entity.AcademicMaterial;
 import utec.marv.proyecto1yuju_proy5.entity.User;
+import utec.marv.proyecto1yuju_proy5.exception.ForbiddenOperationException;
+import utec.marv.proyecto1yuju_proy5.exception.ResourceNotFoundException;
 import utec.marv.proyecto1yuju_proy5.mapper.ApiMapper;
 import utec.marv.proyecto1yuju_proy5.repository.AcademicMaterialRepository;
 import utec.marv.proyecto1yuju_proy5.repository.UserRepository;

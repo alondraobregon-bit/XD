@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import utec.marv.proyecto1yuju_proy5.dto.RecommendationDtos.*;
 import utec.marv.proyecto1yuju_proy5.entity.*;
+import utec.marv.proyecto1yuju_proy5.exception.AiGenerationException;
+import utec.marv.proyecto1yuju_proy5.exception.ResourceNotFoundException;
 import utec.marv.proyecto1yuju_proy5.mapper.ApiMapper;
 import utec.marv.proyecto1yuju_proy5.repository.AiRecommendationRepository;
 import utec.marv.proyecto1yuju_proy5.repository.ProgressRepository;
