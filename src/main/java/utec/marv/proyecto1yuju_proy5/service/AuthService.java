@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import utec.marv.proyecto1yuju_proy5.entity.User;
 import utec.marv.proyecto1yuju_proy5.entity.UserRole;
 import utec.marv.proyecto1yuju_proy5.repository.UserRepository;
+import utec.marv.proyecto1yuju_proy5.security.JwtService;
 
 @Service
 @RequiredArgsConstructor

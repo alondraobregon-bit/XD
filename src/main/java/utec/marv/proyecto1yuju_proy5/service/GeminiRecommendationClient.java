@@ -6,6 +6,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
+import utec.marv.proyecto1yuju_proy5.config.ExternalServiceProperties;
 
 import java.util.List;
 import java.util.Optional;
