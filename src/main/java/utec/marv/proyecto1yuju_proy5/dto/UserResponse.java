@@ -1,7 +1,5 @@
 package utec.marv.proyecto1yuju_proy5.dto;
 
-
-
 import utec.marv.proyecto1yuju_proy5.entity.AccountStatus;
 import utec.marv.proyecto1yuju_proy5.entity.UserRole;
 

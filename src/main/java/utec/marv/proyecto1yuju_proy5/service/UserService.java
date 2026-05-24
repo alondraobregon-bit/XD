@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import utec.marv.proyecto1yuju_proy5.dto.UserResponse;
+import utec.marv.proyecto1yuju_proy5.exception.ResourceNotFoundException;
 import utec.marv.proyecto1yuju_proy5.mapper.ApiMapper;
 import utec.marv.proyecto1yuju_proy5.repository.UserRepository;
 

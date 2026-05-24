@@ -6,6 +6,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
+import utec.marv.proyecto1yuju_proy5.event.ProgressUpdatedEvent;
+import utec.marv.proyecto1yuju_proy5.event.TransactionCompletedEvent;
+import utec.marv.proyecto1yuju_proy5.event.UserRegisteredEvent;
 
 @Slf4j
 @Component
