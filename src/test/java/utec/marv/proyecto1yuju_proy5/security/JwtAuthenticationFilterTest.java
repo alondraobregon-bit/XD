@@ -9,7 +9,8 @@ import static org.mockito.Mockito.mock;
 class JwtAuthenticationFilterTest {
     private final JwtAuthenticationFilter filter = new JwtAuthenticationFilter(
             mock(JwtService.class),
-            mock(CustomUserDetailsService.class));
+            mock(CustomUserDetailsService.class),
+            new SecurityErrorWriter());
 
     @Test
     void shouldNotFilterAuthEndpoints() {
@@ -32,3 +33,4 @@ class JwtAuthenticationFilterTest {
         assertThat(filter.shouldNotFilter(request)).isFalse();
     }
 }
+
