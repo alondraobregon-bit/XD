@@ -228,17 +228,19 @@ Todos los listeners están anotados con `@Async("applicationTaskExecutor")`, ya 
 
 ### Gestión de Tareas
 
-ESe empleo **GitHub Projects** en modo Kanban con columnas *Backlog*, *In Progress*, *In Review* y *Done*. Cada funcionalidad se descompuso en issues etiquetados por módulo (`auth`, `marketplace`, `planner`, `ai`, `testing`). Los issues se asignaron individualmente permitiendo visibilidad del avance en tiempo real y evitando generar conflictos que retrasen el avance del proyecto.
+Se empleo **GitHub Projects** en modo Kanban con columnas *Backlog*, *In Progress*, *In Review* y *Done*. Cada funcionalidad se descompuso en issues etiquetados por modulo (`auth`, `marketplace`, `planner`, `ai`, `testing`). Los issues se asignaron individualmente permitiendo visibilidad del avance en tiempo real y evitando generar conflictos que retrasen el avance del proyecto.
 
-### GitHub Actions — Flujo CI
+### Control de Calidad
 
-El workflow `.github/workflows/ci.yml` se dispara en cada `push` o `pull request` a `main` y `develop`:
+El proyecto no contiene una configuracion de **GitHub Actions**.
 
-1. **Checkout** del código fuente.
-2. **Setup JDK 21** (distribución Temurin) con caché de dependencias Maven.
-3. **Ejecución de tests** con `./mvnw test`, que incluye los Testcontainers (levantan PostgreSQL en Docker dentro del runner).
+La plataforma se prueba ejecutando los tests del proyecto con Maven:
 
-El pipeline garantiza que ningún código roto llegue a `main`. Los pull requests solo pueden mergearse si el job `test` pasa, lo que obliga a mantener la cobertura de pruebas actualizada.
+```bash
+./mvnw test
+```
+
+Estos tests incluyen pruebas unitarias, pruebas de repositorio con Testcontainers y pruebas de integracion con `MockMvc`. Como los Testcontainers levantan PostgreSQL en Docker, es necesario tener Docker disponible al ejecutar la suite completa.
 
 ---
 
@@ -246,11 +248,11 @@ El pipeline garantiza que ningún código roto llegue a `main`. Los pull request
 
 ### Logros del Proyecto
 
-Se construyó una API REST funcional que integra marketplace educativo, planificador de estudio, seguimiento de progreso y recomendaciones generadas por IA. Las transacciones del marketplace respetan principios ACID, el sistema de autenticación es stateless y seguro, y el pipeline CI garantiza calidad continua del código.
+Se construyo una API REST funcional que integra marketplace educativo, planificador de estudio, seguimiento de progreso y recomendaciones generadas por IA. Las transacciones del marketplace respetan principios ACID, el sistema de autenticacion es stateless y seguro, y la calidad del codigo se valida mediante una suite de pruebas ejecutable localmente con Maven.
 
 ### Aprendizajes Clave
 
-El proyecto consolidó la comprensión del proceso de desarrollo de una API en producción: diseño de entidades, seguridad con JWT, integración con servicios externos, manejo de errores centralizado, testing con contenedores reales y automatización CI. La asincronía con Spring Events fue fundamental para desacoplar efectos secundarios del flujo principal y garantizar una mejor experiencia al usuario.
+El proyecto consolido la comprension del proceso de desarrollo de una API en produccion: diseno de entidades, seguridad con JWT, integracion con servicios externos, manejo de errores centralizado y testing con contenedores reales. La asincronia con Spring Events fue fundamental para desacoplar efectos secundarios del flujo principal y garantizar una mejor experiencia al usuario.
 
 ### Trabajo Futuro
 
@@ -266,7 +268,7 @@ El proyecto consolidó la comprensión del proceso de desarrollo de una API en p
 
 ### Licencia
 
-Este proyecto se distribuye bajo la licencia **MIT**. 
+Este proyecto se distribuye bajo la licencia **MIT**.
 
 ### Referencias
 
@@ -276,3 +278,4 @@ Este proyecto se distribuye bajo la licencia **MIT**.
 - Cloudinary Documentation: https://cloudinary.com/documentation
 - Testcontainers for Java: https://java.testcontainers.org/
 - JWT (jjwt): https://github.com/jwtk/jjwt
+
