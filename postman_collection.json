@@ -1,0 +1,881 @@
+{
+  "info": {
+    "_postman_id": "b9b827bb-6c55-4e7b-b63b-studyhubmentor",
+    "name": "StudyHub Mentor API",
+    "description": "Postman collection for the StudyHub Mentor backend. It documents authentication, users, academic materials, marketplace listings, transactions, study planner, progress tracking and AI recommendations. The collection uses collection variables and Bearer JWT authorization as required by the rubric.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "materialId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "listingId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "listingSellerId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "recommendationId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "studentEmail",
+      "value": "ana.lopez.studyhub@example.com",
+      "type": "string"
+    },
+    {
+      "key": "studentPassword",
+      "value": "Password1",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin.studyhub@example.com",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Adminpass1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Auth",
+      "description": "Public authentication endpoints. Register and login return JWT access and refresh tokens used by protected requests.",
+      "item": [
+        {
+          "name": "Register student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "if (json.refreshToken) pm.collectionVariables.set('refreshToken', json.refreshToken);",
+                  "if (json.user && json.user.id) pm.collectionVariables.set('userId', json.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Lopez\",\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\",\n  \"username\": \"ana_studyhub\",\n  \"age\": 20,\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Creates a platform user, validates unique email and username, hashes the password with BCrypt and returns access/refresh JWT tokens."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Lopez\",\n  \"email\": \"ana.lopez.studyhub@example.com\",\n  \"password\": \"Password1\",\n  \"username\": \"ana_studyhub\",\n  \"age\": 20,\n  \"role\": \"STUDENT\"\n}"
+                },
+                "url": "{{baseUrl}}/api/v1/auth/register"
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiJ9.example.access\",\n  \"refreshToken\": \"eyJhbGciOiJIUzI1NiJ9.example.refresh\",\n  \"user\": {\n    \"id\": 1,\n    \"firstName\": \"Ana\",\n    \"lastName\": \"Lopez\",\n    \"email\": \"ana.lopez.studyhub@example.com\",\n    \"username\": \"ana_studyhub\",\n    \"age\": 20,\n    \"role\": \"STUDENT\",\n    \"accountStatus\": \"ACTIVE\",\n    \"registeredAt\": \"2026-05-25T05:10:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "if (json.refreshToken) pm.collectionVariables.set('refreshToken', json.refreshToken);",
+                  "if (json.user && json.user.id) pm.collectionVariables.set('userId', json.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "Authenticates the student and stores the returned tokens in collection variables for protected requests."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiJ9.example.access\",\n  \"refreshToken\": \"eyJhbGciOiJIUzI1NiJ9.example.refresh\",\n  \"user\": {\n    \"id\": 1,\n    \"firstName\": \"Ana\",\n    \"lastName\": \"Lopez\",\n    \"email\": \"ana.lopez.studyhub@example.com\",\n    \"username\": \"ana_studyhub\",\n    \"age\": 20,\n    \"role\": \"STUDENT\",\n    \"accountStatus\": \"ACTIVE\",\n    \"registeredAt\": \"2026-05-25T05:10:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "if (json.refreshToken) pm.collectionVariables.set('refreshToken', json.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "description": "Validates the refresh JWT and returns a new token pair without requiring credentials again."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiJ9.new.access\",\n  \"refreshToken\": \"eyJhbGciOiJIUzI1NiJ9.new.refresh\",\n  \"user\": {\n    \"id\": 1,\n    \"firstName\": \"Ana\",\n    \"lastName\": \"Lopez\",\n    \"email\": \"ana.lopez.studyhub@example.com\",\n    \"username\": \"ana_studyhub\",\n    \"age\": 20,\n    \"role\": \"STUDENT\",\n    \"accountStatus\": \"ACTIVE\",\n    \"registeredAt\": \"2026-05-25T05:10:00Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Users",
+      "description": "User lookup endpoints. Listing all users is restricted to ADMIN; finding a user is allowed for ADMIN or the same authenticated user.",
+      "item": [
+        {
+          "name": "List users - ADMIN",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/users",
+            "description": "Returns all users. Requires an access token whose role claim contains ADMIN."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": 1,\n    \"firstName\": \"Ana\",\n    \"lastName\": \"Lopez\",\n    \"email\": \"ana.lopez.studyhub@example.com\",\n    \"username\": \"ana_studyhub\",\n    \"age\": 20,\n    \"role\": \"STUDENT\",\n    \"accountStatus\": \"ACTIVE\",\n    \"registeredAt\": \"2026-05-25T05:10:00Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Find user by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}",
+            "description": "Returns one user by id. This is used by the profile flow and validates authorization with @PreAuthorize."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 1,\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Lopez\",\n  \"email\": \"ana.lopez.studyhub@example.com\",\n  \"username\": \"ana_studyhub\",\n  \"age\": 20,\n  \"role\": \"STUDENT\",\n  \"accountStatus\": \"ACTIVE\",\n  \"registeredAt\": \"2026-05-25T05:10:00Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Academic Materials",
+      "description": "Endpoints for educational resources. GET endpoints are public; create, update and delete require a Bearer token and ownership validation.",
+      "item": [
+        {
+          "name": "List materials",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/materials",
+            "description": "Lists available academic materials. This endpoint supports marketplace discovery and can be used without authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"DBP Backend Notes\",\n    \"description\": \"Summary about Spring Boot REST APIs\",\n    \"materialType\": \"PDF\",\n    \"category\": \"Backend\",\n    \"price\": 15.00,\n    \"fileUrl\": \"https://cdn.example.com/dbp-backend.pdf\",\n    \"publishedAt\": \"2026-05-25T05:20:00Z\",\n    \"available\": true,\n    \"ownerId\": 1,\n    \"ownerUsername\": \"ana_studyhub\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "List materials by category",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/materials?category=Backend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "materials"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "Backend"
+                }
+              ]
+            },
+            "description": "Filters materials by category for search and recommendation screens."
+          },
+          "response": []
+        },
+        {
+          "name": "Find material by id",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/materials/{{materialId}}",
+            "description": "Returns one academic material and its owner metadata."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 1,\n  \"title\": \"DBP Backend Notes\",\n  \"description\": \"Summary about Spring Boot REST APIs\",\n  \"materialType\": \"PDF\",\n  \"category\": \"Backend\",\n  \"price\": 15.00,\n  \"fileUrl\": \"https://cdn.example.com/dbp-backend.pdf\",\n  \"publishedAt\": \"2026-05-25T05:20:00Z\",\n  \"available\": true,\n  \"ownerId\": 1,\n  \"ownerUsername\": \"ana_studyhub\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create material",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json.id) pm.collectionVariables.set('materialId', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"DBP Backend Notes\",\n  \"description\": \"Summary about Spring Boot REST APIs, DTOs, JPA and JWT.\",\n  \"materialType\": \"PDF\",\n  \"category\": \"Backend\",\n  \"price\": 15.00,\n  \"fileUrl\": \"https://cdn.example.com/dbp-backend.pdf\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/materials",
+            "description": "Publishes an academic material owned by the authenticated user. The generated materialId is stored for marketplace requests."
+          },
+          "response": []
+        },
+        {
+          "name": "Update material",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"DBP Backend Notes - Updated\",\n  \"description\": \"Updated summary with Spring Security and testing examples.\",\n  \"materialType\": \"PDF\",\n  \"category\": \"Backend\",\n  \"price\": 18.00,\n  \"fileUrl\": \"https://cdn.example.com/dbp-backend-v2.pdf\",\n  \"available\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/materials/{{materialId}}",
+            "description": "Updates a material. The service verifies that the authenticated user owns the resource."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete material",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/materials/{{materialId}}",
+            "description": "Deletes a material owned by the authenticated user. A successful delete returns 204 No Content."
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "status": "No Content",
+              "code": 204,
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Marketplace",
+      "description": "Marketplace endpoints for selling or exchanging materials. They demonstrate stock management, optimistic locking and transaction creation.",
+      "item": [
+        {
+          "name": "List active listings",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/marketplace",
+            "description": "Public endpoint that lists ACTIVE marketplace publications visible to students."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": 1,\n    \"materialId\": 1,\n    \"materialTitle\": \"DBP Backend Notes\",\n    \"transactionType\": \"SALE\",\n    \"publicationStatus\": \"ACTIVE\",\n    \"stock\": 3,\n    \"publishedAt\": \"2026-05-25T05:25:00Z\",\n    \"sellerId\": 1,\n    \"sellerUsername\": \"ana_studyhub\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Create listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json.id) pm.collectionVariables.set('listingId', json.id);",
+                  "if (json.sellerId) pm.collectionVariables.set('listingSellerId', json.sellerId);",
+                  "pm.test('listing belongs to current authenticated user', function () {",
+                  "  pm.expect(String(json.sellerId)).to.eql(String(pm.collectionVariables.get('userId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"materialId\": {{materialId}},\n  \"transactionType\": \"SALE\",\n  \"stock\": 3\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/marketplace/listings",
+            "description": "Creates a marketplace listing for a material owned by the authenticated user. The listingId is saved for update and purchase examples."
+          },
+          "response": []
+        },
+        {
+          "name": "Update listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"publicationStatus\": \"ACTIVE\",\n  \"stock\": 5\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/marketplace/listings/{{listingId}}",
+            "description": "Updates the publication status and stock. This endpoint is important for managing availability and preventing invalid sales."
+          },
+          "response": []
+        },
+        {
+          "name": "Purchase listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentMethod\": \"STRIPE\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/marketplace/listings/{{listingId}}/purchase",
+            "description": "Creates a transaction, decreases stock and publishes a TransactionCompletedEvent for asynchronous email confirmation."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 1,\n  \"buyerId\": 2,\n  \"sellerId\": 1,\n  \"materialId\": 1,\n  \"materialTitle\": \"DBP Backend Notes\",\n  \"amount\": 15.00,\n  \"paymentMethod\": \"STRIPE\",\n  \"status\": \"COMPLETED\",\n  \"transactionDate\": \"2026-05-25T05:30:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "My transactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/marketplace/transactions/me",
+            "description": "Returns the authenticated buyer's transaction history for purchased or exchanged materials."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Study Planner",
+      "description": "Study planner endpoints for weekly academic goals, target hours and status. They support the intelligent planner MVP requirement.",
+      "item": [
+        {
+          "name": "Upsert my planner",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weeklyGoal\": \"Prepare the DBP backend final delivery\",\n  \"targetHours\": 8,\n  \"startDate\": \"2026-05-25\",\n  \"endDate\": \"2026-06-01\",\n  \"priority\": \"HIGH\",\n  \"planStatus\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/planners/me",
+            "description": "Creates or updates the authenticated user's study planner. This data feeds progress tracking and recommendations."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 1,\n  \"userId\": 1,\n  \"weeklyGoal\": \"Prepare the DBP backend final delivery\",\n  \"targetHours\": 8,\n  \"startDate\": \"2026-05-25\",\n  \"endDate\": \"2026-06-01\",\n  \"priority\": \"HIGH\",\n  \"planStatus\": \"ACTIVE\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Find my planner",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/planners/me",
+            "description": "Returns the authenticated user's current planner."
+          },
+          "response": []
+        },
+        {
+          "name": "Find planner by user id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/planners/users/{{userId}}",
+            "description": "Returns a planner by user id. Only ADMIN or the same user can access it."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Progress",
+      "description": "Progress endpoints for study hours, completed goals, streaks and motivation level. Updating progress triggers recommendation generation.",
+      "item": [
+        {
+          "name": "Update my progress",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studyHours\": 6,\n  \"completedGoals\": 3,\n  \"currentStreak\": 4,\n  \"motivationLevel\": 8\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/progress/me",
+            "description": "Updates the authenticated user's progress metrics and triggers asynchronous habit recommendation generation."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 1,\n  \"userId\": 1,\n  \"studyHours\": 6,\n  \"completedGoals\": 3,\n  \"currentStreak\": 4,\n  \"motivationLevel\": 8,\n  \"lastUpdatedAt\": \"2026-05-25T05:35:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Find my progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/progress/me",
+            "description": "Returns progress metrics for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Find progress by user id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/progress/users/{{userId}}",
+            "description": "Returns progress by user id. Only ADMIN or the same user can access it."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 - Recommendations",
+      "description": "AI recommendation endpoints. They cover saved recommendations, habit recommendation generation and a Gemini mentor prompt.",
+      "item": [
+        {
+          "name": "List my recommendations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/recommendations/me",
+            "description": "Returns all recommendations stored for the authenticated user."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": 1,\n    \"userId\": 1,\n    \"content\": \"Study backend in two focused sessions and review DTO mapping before testing.\",\n    \"recommendationType\": \"HABIT\",\n    \"relevance\": 90,\n    \"generatedAt\": \"2026-05-25T05:40:00Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Create my recommendation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json.id) pm.collectionVariables.set('recommendationId', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Review Spring Security and MockMvc examples before the next study session.\",\n  \"recommendationType\": \"STUDY_PLAN\",\n  \"relevance\": 85\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/recommendations/me",
+            "description": "Stores a recommendation manually. Useful for validating DTOs and persistence without calling the external Gemini API."
+          },
+          "response": []
+        },
+        {
+          "name": "Generate habit recommendation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/recommendations/me/generate",
+            "description": "Generates and stores a habit recommendation for the authenticated user based on progress metrics."
+          },
+          "response": []
+        },
+        {
+          "name": "Ask Gemini mentor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"I have a database exam in five days. How should I organize my study sessions without asking you to solve the exam?\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/recommendations/me/ask",
+            "description": "Sends a mentor-style prompt to Gemini using the authenticated user's context. Requires GEMINI_API_KEY for real external responses."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"answer\": \"Split your sessions into schema design, SQL practice, transactions and final review. Keep sessions short and track progress after each one.\",\n  \"generatedAt\": \"2026-05-25T05:45:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List recommendations by user id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/recommendations/users/{{userId}}",
+            "description": "Returns recommendations for a specific user. Only ADMIN or the same user can access it."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 - Error examples",
+      "description": "Examples that document the global exception format required by the rubric.",
+      "item": [
+        {
+          "name": "Validation error example",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"Lopez\",\n  \"email\": \"invalid-email\",\n  \"password\": \"weak\",\n  \"username\": \"an\",\n  \"age\": 12,\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "description": "Demonstrates 400 Bad Request validation failures and the consistent ErrorResponse structure."
+          },
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"timestamp\": \"2026-05-25T05:50:00Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Validation failed\",\n  \"path\": \"/api/v1/auth/register\",\n  \"fieldErrors\": {\n    \"email\": \"must be a well-formed email address\",\n    \"password\": \"Password must contain uppercase, lowercase and number\",\n    \"age\": \"must be greater than or equal to 13\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unauthorized example",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/progress/me",
+            "description": "Demonstrates that protected endpoints require Authorization: Bearer {{accessToken}}."
+          },
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"timestamp\": \"2026-05-25T05:52:00Z\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Authentication is required\",\n  \"path\": \"/api/v1/progress/me\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Not found example",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/materials/999999",
+            "description": "Demonstrates the 404 response for resources that do not exist."
+          },
+          "response": [
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"timestamp\": \"2026-05-25T05:54:00Z\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"Material not found\",\n  \"path\": \"/api/v1/materials/999999\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
