@@ -10,6 +10,7 @@ import utec.marv.proyecto1yuju_proy5.dto.MaterialDtos.MaterialResponse;
 import utec.marv.proyecto1yuju_proy5.entity.MaterialType;
 import utec.marv.proyecto1yuju_proy5.security.CustomUserDetailsService;
 import utec.marv.proyecto1yuju_proy5.security.JwtService;
+import utec.marv.proyecto1yuju_proy5.security.SecurityErrorWriter;
 import utec.marv.proyecto1yuju_proy5.service.MaterialService;
 
 import java.math.BigDecimal;
@@ -26,6 +27,7 @@ class MaterialControllerTest {
     @MockitoBean private MaterialService materialService;
     @MockitoBean private JwtService jwtService;
     @MockitoBean private CustomUserDetailsService userDetailsService;
+    @MockitoBean private SecurityErrorWriter securityErrorWriter;
 
     @Test
     @WithMockUser

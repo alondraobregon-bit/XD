@@ -14,6 +14,7 @@ import utec.marv.proyecto1yuju_proy5.entity.AccountStatus;
 import utec.marv.proyecto1yuju_proy5.entity.UserRole;
 import utec.marv.proyecto1yuju_proy5.security.CustomUserDetailsService;
 import utec.marv.proyecto1yuju_proy5.security.JwtService;
+import utec.marv.proyecto1yuju_proy5.security.SecurityErrorWriter;
 import utec.marv.proyecto1yuju_proy5.service.AuthService;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -28,6 +29,7 @@ class AuthControllerTest {
     @MockitoBean private AuthService authService;
     @MockitoBean private JwtService jwtService;
     @MockitoBean private CustomUserDetailsService userDetailsService;
+    @MockitoBean private SecurityErrorWriter securityErrorWriter;
 
     @Test
     void shouldReturnCreatedWhenRegisterIsValid() throws Exception {
