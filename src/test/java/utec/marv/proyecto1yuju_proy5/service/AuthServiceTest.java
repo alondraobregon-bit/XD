@@ -1,12 +1,6 @@
 package utec.marv.proyecto1yuju_proy5.service;
 
-import com.example.proyecto_dbp.dto.AuthDtos.RegisterRequest;
-import com.example.proyecto_dbp.entity.User;
-import com.example.proyecto_dbp.entity.UserRole;
-import com.example.proyecto_dbp.exception.DuplicateResourceException;
-import com.example.proyecto_dbp.mapper.ApiMapper;
-import com.example.proyecto_dbp.repository.UserRepository;
-import com.example.proyecto_dbp.security.JwtService;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,6 +9,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import utec.marv.proyecto1yuju_proy5.dto.AuthDtos.*;
+import utec.marv.proyecto1yuju_proy5.entity.User;
+import utec.marv.proyecto1yuju_proy5.entity.UserRole;
+import utec.marv.proyecto1yuju_proy5.exception.DuplicateResourceException;
+import utec.marv.proyecto1yuju_proy5.mapper.ApiMapper;
+import utec.marv.proyecto1yuju_proy5.repository.UserRepository;
+import utec.marv.proyecto1yuju_proy5.security.JwtService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

@@ -1,22 +1,24 @@
 package utec.marv.proyecto1yuju_proy5.service;
 
-import com.example.proyecto_dbp.dto.MarketplaceDtos.PurchaseRequest;
-import com.example.proyecto_dbp.entity.*;
-import com.example.proyecto_dbp.mapper.ApiMapper;
-import com.example.proyecto_dbp.repository.AcademicMaterialRepository;
-import com.example.proyecto_dbp.repository.MarketplaceListingRepository;
-import com.example.proyecto_dbp.repository.MarketplaceTransactionRepository;
-import com.example.proyecto_dbp.repository.UserRepository;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import utec.marv.proyecto1yuju_proy5.dto.MarketplaceDtos;
+import utec.marv.proyecto1yuju_proy5.entity.*;
+import utec.marv.proyecto1yuju_proy5.mapper.ApiMapper;
+import utec.marv.proyecto1yuju_proy5.repository.AcademicMaterialRepository;
+import utec.marv.proyecto1yuju_proy5.repository.MarketplaceListingRepository;
+import utec.marv.proyecto1yuju_proy5.repository.MarketplaceTransactionRepository;
+import utec.marv.proyecto1yuju_proy5.repository.UserRepository;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -39,7 +41,7 @@ class MarketplaceServiceTest {
         when(userRepository.findById(2L)).thenReturn(Optional.of(buyer));
         when(transactionRepository.save(any(MarketplaceTransaction.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        marketplaceService.purchase(10L, new PurchaseRequest(PaymentMethod.STRIPE), 2L);
+        marketplaceService.purchase(10L, new MarketplaceDtos.PurchaseRequest(PaymentMethod.STRIPE), 2L);
 
         assertThat(listing.getStock()).isEqualTo(1);
     }
