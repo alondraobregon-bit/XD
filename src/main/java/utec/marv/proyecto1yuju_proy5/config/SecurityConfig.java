@@ -1,9 +1,12 @@
-package utec.marv.proyecto1yuju_proy5.config;
+package com.example.proyecto_dbp.config;
 
+import com.example.proyecto_dbp.security.JwtAuthenticationFilter;
+import com.example.proyecto_dbp.security.SecurityErrorWriter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -20,13 +23,13 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import utec.marv.proyecto1yuju_proy5.security.JwtAuthenticationFilter;
 
 @Configuration
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final SecurityErrorWriter securityErrorWriter;
     private final UserDetailsService userDetailsService;
 
     @Bean
@@ -34,6 +37,13 @@ public class SecurityConfig {
         return http.csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint((request, response, ex) ->
+                                securityErrorWriter.write(request, response, HttpStatus.UNAUTHORIZED,
+                                        "Authentication is required"))
+                        .accessDeniedHandler((request, response, ex) ->
+                                securityErrorWriter.write(request, response, HttpStatus.FORBIDDEN,
+                                        "Access denied")))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/marketplace", "/api/v1/materials/**").permitAll()
