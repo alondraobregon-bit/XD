@@ -277,5 +277,5 @@ Este proyecto se distribuye bajo la licencia **MIT**.
 - Stripe API Reference: https://stripe.com/docs/api
 - Cloudinary Documentation: https://cloudinary.com/documentation
 - Testcontainers for Java: https://java.testcontainers.org/
-- JWT (jwt): https://github.com/jwtk/jjwt
+- JWT (jjwt): https://github.com/jwtk/jjwt
 
