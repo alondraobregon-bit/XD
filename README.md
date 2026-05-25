@@ -90,6 +90,208 @@ Resolver este problema impacta directamente en el rendimiento académico y el bi
 
 ---
 
+
+## Instalación y Ejecución Local
+
+### Requisitos Previos
+
+- Java 21.
+- Maven Wrapper incluido en el repositorio (`mvnw` / `mvnw.cmd`).
+- Docker y Docker Compose para levantar PostgreSQL y MailHog.
+- Postman, Insomnia o cualquier cliente HTTP para probar la API.
+
+### Pasos de Instalación
+
+1. Clonar el repositorio y entrar a la carpeta del proyecto.
+
+```bash
+git clone <url-del-repositorio>
+cd proyecto-1-yuju_proy5
+```
+
+2. Crear el archivo `.env` a partir del ejemplo.
+
+```bash
+cp .env.example .env
+```
+
+En Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+3. Levantar los servicios locales de infraestructura.
+
+```bash
+docker compose up -d
+```
+
+Esto inicia:
+
+- PostgreSQL en `localhost:5432`, con base de datos `studyhub`.
+- MailHog SMTP en `localhost:1025`.
+- Interfaz web de MailHog en `http://localhost:8025`.
+
+4. Ejecutar la aplicación.
+
+```bash
+./mvnw spring-boot:run
+```
+
+En Windows:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+5. Verificar que la API esté disponible en:
+
+```text
+http://localhost:8080
+```
+
+### Ejecución de Pruebas
+
+```bash
+./mvnw test
+```
+
+En Windows:
+
+```powershell
+.\mvnw.cmd test
+```
+
+La suite de pruebas usa Testcontainers para algunos tests de repositorio, por lo que Docker debe estar activo.
+
+---
+
+## Variables de Entorno
+
+La aplicación importa automáticamente un archivo `.env` ubicado en la raíz del proyecto mediante `spring.config.import=optional:file:.env[.properties]`. Si una variable no existe, Spring usa el valor por defecto definido en `application.properties`.
+
+| Variable | Valor local sugerido | Descripción |
+|---|---|---|
+| `SERVER_PORT` | `8080` | Puerto HTTP de la API. |
+| `DATABASE_URL` | `jdbc:postgresql://localhost:5432/studyhub` | URL JDBC de PostgreSQL. |
+| `DATABASE_USERNAME` | `postgres` | Usuario de base de datos. |
+| `DATABASE_PASSWORD` | `postgres` | Contraseña de base de datos. |
+| `JPA_DDL_AUTO` | `update` | Estrategia de Hibernate para crear/actualizar tablas localmente. |
+| `JWT_SECRET` | cadena de 64+ caracteres | Clave usada para firmar JWT. En producción debe ser secreta y robusta. |
+| `JWT_ACCESS_TOKEN_MINUTES` | `60` | Duración del access token en minutos. |
+| `JWT_REFRESH_TOKEN_DAYS` | `7` | Duración del refresh token en días. |
+| `MAIL_HOST` | `localhost` | Host SMTP. |
+| `MAIL_PORT` | `1025` | Puerto SMTP local de MailHog. |
+| `MAIL_USERNAME` | vacío | Usuario SMTP, si el proveedor lo requiere. |
+| `MAIL_PASSWORD` | vacío | Contraseña SMTP, si el proveedor lo requiere. |
+| `MAIL_SMTP_AUTH` | `false` | Activa autenticación SMTP cuando el proveedor lo requiere. |
+| `MAIL_SMTP_STARTTLS` | `false` | Activa STARTTLS para proveedores SMTP externos. |
+| `MAIL_FROM` | `noreply@studyhub.local` | Remitente por defecto de correos. |
+| `GEMINI_API_KEY` | vacío | API key de Google AI Studio para Gemini. |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Modelo usado para generar recomendaciones. |
+| `STRIPE_SECRET_KEY` | vacío | Clave secreta de Stripe para pagos. |
+| `CLOUDINARY_CLOUD_NAME` | vacío | Nombre del cloud de Cloudinary. |
+| `CLOUDINARY_API_KEY` | vacío | API key de Cloudinary. |
+| `CLOUDINARY_API_SECRET` | vacío | API secret de Cloudinary. |
+
+Para ejecutar la aplicación localmente sin integraciones externas reales, pueden dejar vacías las variables de Gemini, Stripe y Cloudinary. Los flujos que dependan de esos servicios pueden fallar si se invocan sin credenciales válidas.
+
+---
+
+## Decisiones de Diseño
+
+- **API REST versionada:** todos los endpoints principales usan el prefijo `/api/v1`, permitiendo evolucionar contratos sin romper clientes existentes.
+- **Autenticación stateless con JWT:** la API no mantiene sesión en servidor. Cada request autenticado envía `Authorization: Bearer <token>`.
+- **Control de acceso por roles:** se usan roles `STUDENT`, `EXTERNAL` y `ADMIN`, junto con reglas de Spring Security y `@PreAuthorize` para proteger recursos propios o administrativos.
+- **DTOs separados de entidades JPA:** los controladores reciben y devuelven DTOs, evitando exponer directamente el modelo persistente y campos sensibles como `password`.
+- **Persistencia con JPA y PostgreSQL:** el modelo usa entidades relacionales y restricciones como `unique`, `nullable = false` y relaciones `@ManyToOne`, `@OneToOne` y `@OneToMany`.
+- **Bloqueo optimista en publicaciones:** `MarketplaceListing` incluye `@Version` para evitar inconsistencias de stock en compras concurrentes.
+- **Eventos de dominio y asincronía:** registro, compras completadas y actualizaciones de progreso emiten eventos; los listeners procesan efectos secundarios como correos o recomendaciones sin bloquear el request principal.
+- **Manejo centralizado de errores:** `GlobalExceptionHandler` traduce excepciones de dominio a respuestas HTTP consistentes.
+- **Configuración por entorno:** las credenciales y valores variables se leen desde `.env`, manteniendo fuera del código datos sensibles o dependientes del ambiente.
+
+---
+
+## Endpoints Documentados
+
+Base URL local:
+
+```text
+http://localhost:8080
+```
+
+Los endpoints privados requieren el header:
+
+```http
+Authorization: Bearer <accessToken>
+```
+
+El repositorio también incluye `postman_collection.json` con una colección lista para importar y probar los flujos principales.
+
+### Autenticación
+
+| Método | Endpoint | Acceso | Descripción |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/register` | Público | Registra un usuario y devuelve tokens JWT. |
+| `POST` | `/api/v1/auth/login` | Público | Autentica credenciales y devuelve tokens JWT. |
+| `POST` | `/api/v1/auth/refresh` | Público | Renueva tokens usando un refresh token válido. |
+
+### Usuarios
+
+| Método | Endpoint | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/users` | `ADMIN` | Lista todos los usuarios. |
+| `GET` | `/api/v1/users/{id}` | `ADMIN` o usuario dueño del recurso | Obtiene un usuario por id. |
+
+### Materiales Académicos
+
+| Método | Endpoint | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/materials` | Público | Lista materiales. Acepta filtro opcional `?category=...`. |
+| `GET` | `/api/v1/materials/{id}` | Público | Obtiene el detalle de un material. |
+| `POST` | `/api/v1/materials` | Autenticado | Crea un material académico. |
+| `PUT` | `/api/v1/materials/{id}` | Autenticado, dueño | Actualiza un material propio. |
+| `DELETE` | `/api/v1/materials/{id}` | Autenticado, dueño | Elimina un material propio. |
+
+### Marketplace
+
+| Método | Endpoint | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/marketplace` | Público | Lista publicaciones activas. |
+| `POST` | `/api/v1/marketplace/listings` | Autenticado | Crea una publicación para un material. |
+| `PATCH` | `/api/v1/marketplace/listings/{id}` | Autenticado, vendedor | Actualiza stock o estado de una publicación. |
+| `POST` | `/api/v1/marketplace/listings/{id}/purchase` | Autenticado | Compra una publicación disponible. |
+| `GET` | `/api/v1/marketplace/transactions/me` | Autenticado | Lista transacciones del usuario comprador autenticado. |
+
+### Planificador de Estudio
+
+| Método | Endpoint | Acceso | Descripción |
+|---|---|---|---|
+| `PUT` | `/api/v1/planners/me` | Autenticado | Crea o actualiza el planificador del usuario actual. |
+| `GET` | `/api/v1/planners/me` | Autenticado | Obtiene el planificador del usuario actual. |
+| `GET` | `/api/v1/planners/users/{userId}` | `ADMIN` o usuario dueño del recurso | Obtiene el planificador de un usuario específico. |
+
+### Progreso
+
+| Método | Endpoint | Acceso | Descripción |
+|---|---|---|---|
+| `PUT` | `/api/v1/progress/me` | Autenticado | Actualiza el progreso del usuario actual y dispara generación de recomendación. |
+| `GET` | `/api/v1/progress/me` | Autenticado | Obtiene el progreso del usuario actual. |
+| `GET` | `/api/v1/progress/users/{userId}` | `ADMIN` o usuario dueño del recurso | Obtiene el progreso de un usuario específico. |
+
+### Recomendaciones de IA
+
+| Método | Endpoint | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/recommendations/me` | Autenticado | Lista recomendaciones del usuario actual. |
+| `POST` | `/api/v1/recommendations/me` | Autenticado | Crea una recomendación manual. |
+| `POST` | `/api/v1/recommendations/me/generate` | Autenticado | Genera inmediatamente una recomendación con Gemini. |
+| `POST` | `/api/v1/recommendations/me/ask` | Autenticado | Envía un prompt personalizado a Gemini. |
+| `GET` | `/api/v1/recommendations/users/{userId}` | `ADMIN` o usuario dueño del recurso | Lista recomendaciones de un usuario específico. |
+
+---
+
 ## Modelo de Entidades
 
 ```
@@ -262,6 +464,13 @@ El proyecto consolido la comprension del proceso de desarrollo de una API en pro
 - Escalar nuestra plataforma, para lo cual podriamos implementar un login pesimista para el manejo del material educativo.
 
 ---
+### Deployment
+
+<img width="1600" height="968" alt="DEPLOYMENT" src="https://github.com/user-attachments/assets/ec7efb57-1d29-41a3-9389-9234fe9bba7b" />
+
+http://75.101.228.49:8080/ 
+
+El enlace al deployment tiene una vigencia de 4 horas, luego de este tiempo queda inhabilitado.
 
 ## Apéndices
 
