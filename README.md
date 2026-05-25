@@ -109,19 +109,7 @@ git clone <url-del-repositorio>
 cd proyecto-1-yuju_proy5
 ```
 
-2. Crear el archivo `.env` a partir del ejemplo.
-
-```bash
-cp .env.example .env
-```
-
-En Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-3. Levantar los servicios locales de infraestructura.
+2. Levantar los servicios locales de infraestructura.
 
 ```bash
 docker compose up -d
@@ -133,7 +121,7 @@ Esto inicia:
 - MailHog SMTP en `localhost:1025`.
 - Interfaz web de MailHog en `http://localhost:8025`.
 
-4. Ejecutar la aplicación.
+3. Ejecutar la aplicación.
 
 ```bash
 ./mvnw spring-boot:run
@@ -145,7 +133,7 @@ En Windows:
 .\mvnw.cmd spring-boot:run
 ```
 
-5. Verificar que la API esté disponible en:
+4. Verificar que la API esté disponible en:
 
 ```text
 http://localhost:8080
