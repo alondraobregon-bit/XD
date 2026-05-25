@@ -87,7 +87,6 @@ Resolver este problema impacta directamente en el rendimiento académico y el bi
 | Correo | Spring Mail (SMTP) |
 | Contenerización | Docker + Docker Compose |
 | Testing | JUnit 5 + Mockito + Testcontainers |
-| CI | GitHub Actions |
 
 ---
 
