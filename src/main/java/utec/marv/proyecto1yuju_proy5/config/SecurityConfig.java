@@ -1,7 +1,6 @@
 package com.example.proyecto_dbp.config;
 
-import com.example.proyecto_dbp.security.JwtAuthenticationFilter;
-import com.example.proyecto_dbp.security.SecurityErrorWriter;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,6 +22,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import utec.marv.proyecto1yuju_proy5.security.JwtAuthenticationFilter;
+import utec.marv.proyecto1yuju_proy5.security.SecurityErrorWriter;
 
 @Configuration
 @EnableMethodSecurity
