@@ -1,4 +1,4 @@
-package com.example.proyecto_dbp.config;
+package utec.marv.proyecto1yuju_proy5.config;
 
 
 import lombok.RequiredArgsConstructor;
