@@ -1,3 +1,10 @@
+# Docker Compose Configuration
+# Usage:
+#   Local with PostgreSQL: Update DATABASE_URL to jdbc:postgresql://postgres:5432/studyhub
+#                          Add postgres service below
+#   AWS with RDS:          Update DATABASE_URL to your RDS endpoint
+#                          Keep only app + mailhog services
+
 services:
   app:
     build: .
@@ -24,26 +31,8 @@ services:
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
     depends_on:
-      postgres:
-        condition: service_healthy
+      - mailhog
     restart: unless-stopped
-
-  postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_DB: studyhub
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   mailhog:
     image: mailhog/mailhog:v1.0.1
@@ -52,5 +41,23 @@ services:
       - "8025:8025"
     restart: unless-stopped
 
-volumes:
-  postgres_data:
+# For local development with PostgreSQL, uncomment below:
+# postgres:
+#   image: postgres:16-alpine
+#   environment:
+#     POSTGRES_DB: studyhub
+#     POSTGRES_USER: postgres
+#     POSTGRES_PASSWORD: postgres
+#   ports:
+#     - "5432:5432"
+#   volumes:
+#     - postgres_data:/var/lib/postgresql/data
+#   restart: unless-stopped
+#   healthcheck:
+#     test: ["CMD-SHELL", "pg_isready -U postgres"]
+#     interval: 10s
+#     timeout: 5s
+#     retries: 5
+
+# volumes:
+#   postgres_data:
